@@ -1,0 +1,3282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="GameZone - Play Amazing 3D Games Online. No Downloads. No Installation. Just Play!" />
+  <title>GameZone | Play Amazing 3D Games Online</title>
+  <!-- Google Fonts for Futuristic Gaming Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Three.js r128 CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       CSS VARIABLES & THEME TOKENS
+       ========================================================================== */
+    :root {
+      --bg-deep: #060812;
+      --bg-navy: #0b1021;
+      --bg-card: rgba(16, 23, 46, 0.72);
+      --bg-card-hover: rgba(24, 34, 66, 0.9);
+      --glass-border: rgba(0, 212, 255, 0.18);
+      --glass-border-bright: rgba(0, 245, 212, 0.45);
+      --neon-blue: #00d4ff;
+      --neon-cyan: #00f5d4;
+      --neon-purple: #9d4edd;
+      --neon-pink: #ff2a85;
+      --neon-gold: #ffd166;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --font-display: 'Orbitron', sans-serif;
+      --font-sub: 'Rajdhani', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-neon: 0 0 24px rgba(0, 212, 255, 0.25);
+      --transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(157, 78, 221, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 85% 25%, rgba(0, 212, 255, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 50% 85%, rgba(0, 245, 212, 0.08) 0%, transparent 50%);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, var(--neon-blue), var(--neon-purple));
+      border-radius: 99px;
+    }
+
+    /* ==========================================================================
+       HEADER & GLASSMORPHISM NAVIGATION
+       ========================================================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(6, 8, 18, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--glass-border);
+      padding: 0.85rem 4%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px rgba(0, 212, 255, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: #fff;
+    }
+
+    .brand-text {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #fff 20%, var(--neon-cyan) 60%, var(--neon-purple) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      list-style: none;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sub);
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      color: #fff;
+      background: rgba(0, 212, 255, 0.12);
+      border-color: rgba(0, 212, 255, 0.35);
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.15);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex: 1;
+      max-width: 440px;
+      justify-content: flex-end;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 170px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: rgba(15, 22, 44, 0.9);
+      border: 1px solid var(--glass-border);
+      border-radius: 99px;
+      padding: 0.55rem 1rem 0.55rem 2.45rem;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .search-box input:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 15px rgba(0, 245, 212, 0.25);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 16px;
+      height: 16px;
+      stroke: var(--neon-blue);
+      fill: none;
+      pointer-events: none;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(15, 22, 44, 0.9);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: var(--transition);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      transform: translateY(-2px);
+    }
+
+    .icon-btn.active {
+      background: rgba(157, 78, 221, 0.25);
+      border-color: var(--neon-purple);
+      color: #fff;
+    }
+
+    .badge-count {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: var(--neon-pink);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 99px;
+      display: grid;
+      place-items: center;
+      padding: 0 4px;
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & VIEWS
+       ========================================================================== */
+    .container {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 1.5rem 4% 4rem;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeSlideUp 0.35s ease forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       HERO BANNER WITH LIVE 3D CANVAS SHOWCASE
+       ========================================================================== */
+    .hero {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid var(--glass-border-bright);
+      background: linear-gradient(125deg, #0b1126 0%, #141b3a 50%, #1c1138 100%);
+      min-height: 410px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      padding: 2.8rem 3.2rem;
+      margin-bottom: 2.8rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(0, 212, 255, 0.08);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(0, 245, 212, 0.12);
+      border: 1px solid rgba(0, 245, 212, 0.35);
+      color: var(--neon-cyan);
+      font-family: var(--font-sub);
+      font-weight: 700;
+      font-size: 0.9rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      padding: 0.35rem 0.9rem;
+      border-radius: 99px;
+      margin-bottom: 1.1rem;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--neon-cyan);
+      box-shadow: 0 0 10px var(--neon-cyan);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.45); opacity: 0.55; }
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.8vw, 3.35rem);
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 1rem;
+      background: linear-gradient(90deg, #ffffff 0%, #c8f5ff 55%, var(--neon-blue) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p.subtitle {
+      font-family: var(--font-sub);
+      font-size: clamp(1.15rem, 1.8vw, 1.45rem);
+      color: #cbd5e1;
+      font-weight: 600;
+      margin-bottom: 1.9rem;
+      letter-spacing: 0.4px;
+    }
+
+    .hero-cta-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-purple) 100%);
+      color: #fff;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      padding: 0.95rem 2.1rem;
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      box-shadow: 0 8px 28px rgba(0, 212, 255, 0.35);
+      transition: var(--transition);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 35px rgba(157, 78, 221, 0.55);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-family: var(--font-sub);
+      font-size: 1.1rem;
+      font-weight: 700;
+      padding: 0.88rem 1.7rem;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 212, 255, 0.14);
+      border-color: var(--neon-blue);
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 2rem;
+      margin-top: 2rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-item strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      color: var(--neon-cyan);
+    }
+
+    .stat-item span {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .hero-visual {
+      position: relative;
+      height: 320px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #hero-3d-canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+      cursor: grab;
+    }
+
+    /* ==========================================================================
+       CATEGORY CHIPS & SECTION HEADERS
+       ========================================================================== */
+    .category-bar {
+      display: flex;
+      gap: 0.65rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+      margin-bottom: 2.2rem;
+      scrollbar-width: none;
+    }
+    .category-bar::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      color: var(--text-muted);
+      font-family: var(--font-sub);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.55rem 1.25rem;
+      border-radius: 99px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+
+    .cat-chip:hover,
+    .cat-chip.active {
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.25), rgba(157, 78, 221, 0.28));
+      border-color: var(--neon-cyan);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(0, 212, 255, 0.22);
+    }
+
+    .section-block {
+      margin-bottom: 3.2rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.35rem;
+      gap: 1rem;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      letter-spacing: 0.5px;
+    }
+
+    .section-title::before {
+      content: '';
+      width: 5px;
+      height: 24px;
+      border-radius: 4px;
+      background: linear-gradient(180deg, var(--neon-cyan), var(--neon-purple));
+      box-shadow: 0 0 10px var(--neon-cyan);
+    }
+
+    .view-all-link {
+      background: none;
+      border: none;
+      color: var(--neon-blue);
+      font-family: var(--font-sub);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .view-all-link:hover {
+      color: var(--neon-cyan);
+      transform: translateX(3px);
+    }
+
+    /* ==========================================================================
+       GAME CARDS GRID (POKI / CRAZYGAMES INSPIRED)
+       ========================================================================== */
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 1.45rem;
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      backdrop-filter: blur(12px);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .game-card:hover {
+      transform: translateY(-7px);
+      border-color: var(--neon-cyan);
+      background: var(--bg-card-hover);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55), 0 0 22px rgba(0, 212, 255, 0.22);
+    }
+
+    .card-thumb-wrap {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: #080d1e;
+    }
+
+    .card-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s ease;
+      display: block;
+    }
+
+    .game-card:hover .card-thumb-wrap img {
+      transform: scale(1.07);
+    }
+
+    .card-badges {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+    }
+
+    .status-badge {
+      font-family: var(--font-sub);
+      font-weight: 700;
+      font-size: 0.78rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      backdrop-filter: blur(6px);
+    }
+
+    .badge-playable {
+      background: rgba(0, 245, 212, 0.22);
+      border: 1px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      box-shadow: 0 0 12px rgba(0, 245, 212, 0.3);
+    }
+
+    .badge-soon {
+      background: rgba(157, 78, 221, 0.28);
+      border: 1px solid var(--neon-purple);
+      color: #e9d5ff;
+    }
+
+    .fav-card-btn {
+      pointer-events: auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(6, 8, 18, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #cbd5e1;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .fav-card-btn:hover,
+    .fav-card-btn.liked {
+      color: var(--neon-pink);
+      border-color: var(--neon-pink);
+      transform: scale(1.1);
+    }
+
+    .card-body {
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+      font-size: 0.8rem;
+      color: var(--neon-blue);
+      font-family: var(--font-sub);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }
+
+    .card-rating {
+      color: var(--neon-gold);
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+      color: #fff;
+    }
+
+    .card-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 1.15rem;
+      flex: 1;
+    }
+
+    .card-play-btn {
+      width: 100%;
+      padding: 0.72rem 1rem;
+      border-radius: 10px;
+      border: none;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: var(--transition);
+      background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(0, 212, 255, 0.25);
+    }
+
+    .card-play-btn:hover {
+      filter: brightness(1.12);
+      box-shadow: 0 6px 22px rgba(0, 245, 212, 0.4);
+    }
+
+    .card-soon-btn {
+      width: 100%;
+      padding: 0.72rem 1rem;
+      border-radius: 10px;
+      border: 1px dashed rgba(157, 78, 221, 0.55);
+      background: rgba(157, 78, 221, 0.1);
+      color: #c084fc;
+      font-family: var(--font-sub);
+      font-size: 0.98rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: not-allowed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+    }
+
+    /* ==========================================================================
+       DEDICATED GAME PLAYER VIEW
+       ========================================================================== */
+    .player-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .back-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      font-family: var(--font-sub);
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 0.55rem 1.15rem;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: var(--transition);
+    }
+
+    .back-btn:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    .player-shell {
+      background: #05070f;
+      border: 1px solid var(--glass-border-bright);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      margin-bottom: 2rem;
+    }
+
+    .viewport-wrapper {
+      position: relative;
+      width: 100%;
+      height: 68vh;
+      min-height: 430px;
+      max-height: 740px;
+      background: radial-gradient(circle at center, #111936 0%, #05070f 100%);
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #game-canvas-mount {
+      width: 100%;
+      height: 100%;
+    }
+
+    #game-canvas-mount canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    /* In-Game HUD Overlay */
+    .game-hud {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    .hud-pill-group {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background: rgba(6, 10, 24, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      border-radius: 10px;
+      padding: 0.45rem 0.9rem;
+      font-family: var(--font-display);
+      font-size: 0.88rem;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .hud-pill span.val {
+      color: var(--neon-cyan);
+      font-weight: 800;
+    }
+
+    /* Snooker Power / Aim Control Bar inside HUD */
+    .snooker-controls-hud {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(6, 10, 24, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--neon-cyan);
+      border-radius: 14px;
+      padding: 0.65rem 1.2rem;
+      display: none;
+      align-items: center;
+      gap: 1rem;
+      z-index: 20;
+      flex-wrap: wrap;
+      justify-content: center;
+      width: min(92%, 560px);
+    }
+
+    .snooker-controls-hud.visible {
+      display: flex;
+    }
+
+    .snooker-controls-hud label {
+      font-family: var(--font-sub);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--neon-cyan);
+    }
+
+    .snooker-controls-hud input[type="range"] {
+      accent-color: var(--neon-cyan);
+      cursor: pointer;
+      width: 115px;
+    }
+
+    .shoot-btn {
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+      color: #040814;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 0.85rem;
+      border: none;
+      border-radius: 8px;
+      padding: 0.5rem 1.1rem;
+      cursor: pointer;
+    }
+
+    /* Start / Pause / Game Over / Loading Overlay */
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 20, 0.82);
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      z-index: 25;
+      transition: opacity 0.25s ease;
+    }
+
+    .game-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-spinner {
+      width: 52px;
+      height: 52px;
+      border: 4px solid rgba(0, 212, 255, 0.2);
+      border-top-color: var(--neon-cyan);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+      margin-bottom: 1rem;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .overlay-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 900;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(90deg, #fff, var(--neon-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .overlay-sub {
+      color: #cbd5e1;
+      max-width: 460px;
+      margin-bottom: 1.5rem;
+      font-size: 0.98rem;
+    }
+
+    /* Mobile Touch Controls Overlay */
+    .touch-pad {
+      position: absolute;
+      bottom: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    .touch-cluster {
+      display: flex;
+      gap: 0.65rem;
+      pointer-events: auto;
+    }
+
+    .touch-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(11, 16, 33, 0.72);
+      border: 1.5px solid rgba(0, 212, 255, 0.45);
+      color: #fff;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      active: scale(0.92);
+    }
+
+    .touch-btn:active {
+      background: rgba(0, 212, 255, 0.35);
+      transform: scale(0.92);
+    }
+
+    /* Player Bottom Control Toolbar */
+    .player-toolbar {
+      background: rgba(11, 16, 33, 0.95);
+      border-top: 1px solid var(--glass-border);
+      padding: 0.9rem 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .player-game-info h2 {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+    }
+
+    .player-game-info span {
+      font-size: 0.85rem;
+      color: var(--neon-cyan);
+      font-family: var(--font-sub);
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      color: #fff;
+      font-family: var(--font-sub);
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.52rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: var(--transition);
+    }
+
+    .tool-btn:hover {
+      border-color: var(--neon-cyan);
+      background: rgba(0, 212, 255, 0.14);
+    }
+
+    .tool-btn.primary-tool {
+      background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple));
+      border: none;
+    }
+
+    /* Instructions & Controls Details Grid */
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.4rem;
+      margin-bottom: 2.8rem;
+    }
+
+    .glass-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+
+    .glass-panel h3 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      color: var(--neon-cyan);
+      margin-bottom: 0.85rem;
+    }
+
+    .key-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.92rem;
+    }
+
+    .key-row:last-child { border-bottom: none; }
+
+    kbd {
+      background: rgba(0, 212, 255, 0.14);
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      border-radius: 6px;
+      padding: 0.2rem 0.55rem;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      color: #fff;
+    }
+
+    /* ==========================================================================
+       ABOUT & ARCHITECTURE SECTION
+       ========================================================================== */
+    .about-hero {
+      background: var(--bg-card);
+      border: 1px solid var(--glass-border-bright);
+      border-radius: 22px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .about-hero h1 {
+      font-family: var(--font-display);
+      font-size: 2.1rem;
+      margin-bottom: 0.8rem;
+      color: var(--neon-cyan);
+    }
+
+    .arch-tree {
+      background: #050814;
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      font-family: monospace;
+      color: #a5f3fc;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+
+    /* ==========================================================================
+       TOAST NOTIFICATION
+       ========================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(11, 16, 33, 0.95);
+      border: 1px solid var(--neon-cyan);
+      color: #fff;
+      padding: 0.8rem 1.3rem;
+      border-radius: 12px;
+      font-family: var(--font-sub);
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      transform: translateY(120%);
+      opacity: 0;
+      transition: var(--transition);
+      z-index: 3000;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       FOOTER
+       ========================================================================== */
+    footer {
+      border-top: 1px solid var(--glass-border);
+      background: rgba(5, 7, 16, 0.92);
+      padding: 3rem 4% 2rem;
+      margin-top: 3rem;
+    }
+
+    .footer-grid {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      color: #fff;
+      margin-bottom: 0.9rem;
+    }
+
+    .footer-col p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      max-width: 320px;
+      margin-top: 0.7rem;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .footer-links button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-align: left;
+      transition: var(--transition);
+    }
+
+    .footer-links button:hover {
+      color: var(--neon-cyan);
+    }
+
+    .social-row {
+      display: flex;
+      gap: 0.7rem;
+      margin-top: 1rem;
+    }
+
+    .social-link {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      display: grid;
+      place-items: center;
+      color: var(--text-main);
+      text-decoration: none;
+      transition: var(--transition);
+    }
+
+    .social-link:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      transform: translateY(-2px);
+    }
+
+    .footer-bottom {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding-top: 1.4rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 2rem;
+      }
+      .hero-visual {
+        height: 240px;
+      }
+      .footer-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .navbar {
+        padding: 0.75rem 3%;
+      }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        overflow-x: auto;
+        padding-top: 0.35rem;
+      }
+      .nav-actions {
+        max-width: none;
+      }
+      .viewport-wrapper {
+        height: 58vh;
+        min-height: 370px;
+      }
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       TOP GLASSMORPHISM NAVIGATION BAR
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="brand" onclick="App.navigate('home')" role="button" tabindex="0" aria-label="GameZone Home">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+      </div>
+      <span class="brand-text">GAMEZONE</span>
+    </div>
+
+    <ul class="nav-links" role="navigation" aria-label="Primary Navigation">
+      <li><button class="nav-btn active" data-nav="home" onclick="App.navigate('home')">Home</button></li>
+      <li><button class="nav-btn" data-nav="games" onclick="App.navigate('games')">Games</button></li>
+      <li><button class="nav-btn" data-nav="categories" onclick="App.navigate('categories')">Categories</button></li>
+      <li><button class="nav-btn" data-nav="popular" onclick="App.navigate('popular')">Popular</button></li>
+      <li><button class="nav-btn" data-nav="about" onclick="App.navigate('about')">About</button></li>
+    </ul>
+
+    <div class="nav-actions">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="search" id="global-search" placeholder="Search 3D games..." aria-label="Search 3D games" oninput="App.handleSearch(this.value)" />
+      </div>
+
+      <button class="icon-btn" id="fav-filter-btn" title="Favorite Games" aria-label="Show Favorite Games" onclick="App.toggleFavoritesView()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span class="badge-count" id="fav-badge">0</span>
+      </button>
+
+      <button class="icon-btn" id="sound-toggle-btn" title="Toggle Sound Effects" aria-label="Toggle Sound" onclick="SoundFX.toggle()">
+        <svg id="sound-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        <svg id="sound-icon-off" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN APPLICATION CONTAINER
+       ======================================================================== -->
+  <main class="container">
+
+    <!-- ======================================================================
+         VIEW 1: HOMEPAGE
+         ====================================================================== -->
+    <section id="view-home" class="view-section active">
+      <!-- Hero Banner -->
+      <div class="hero">
+        <div class="hero-content">
+          <div class="hero-pill">
+            <span class="pulse-dot"></span> Next-Gen WebGL 3D Arcade
+          </div>
+          <h1>Play Amazing 3D Games Online</h1>
+          <p class="subtitle">No Downloads. No Installation. Just Play!</p>
+          <div class="hero-cta-group">
+            <button class="btn-primary" onclick="App.launchGame('cyber-subway')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              Play Now
+            </button>
+            <button class="btn-secondary" onclick="App.navigate('games')">Explore Library</button>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-item">
+              <strong>4 Live 3D</strong>
+              <span>Instant WebGL Games</span>
+            </div>
+            <div class="stat-item">
+              <strong>60 FPS</strong>
+              <span>Zero-Install Engine</span>
+            </div>
+            <div class="stat-item">
+              <strong>100% Free</strong>
+              <span>Desktop &amp; Mobile</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <canvas id="hero-3d-canvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Quick Category Filter Bar -->
+      <div class="category-bar" id="home-category-bar"></div>
+
+      <!-- Recently Played Section (Dynamic via localStorage) -->
+      <div class="section-block" id="recently-played-block" style="display:none;">
+        <div class="section-header">
+          <h2 class="section-title">Recently Played</h2>
+          <button class="view-all-link" onclick="App.clearRecentlyPlayed()">Clear History</button>
+        </div>
+        <div class="games-grid" id="grid-recent-played"></div>
+      </div>
+
+      <!-- Featured Games -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">Featured 3D Games</h2>
+          <button class="view-all-link" onclick="App.navigate('games')">View All Games &rarr;</button>
+        </div>
+        <div class="games-grid" id="grid-featured"></div>
+      </div>
+
+      <!-- Popular Games -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">Popular Games</h2>
+          <button class="view-all-link" onclick="App.navigate('popular')">Top Rated &rarr;</button>
+        </div>
+        <div class="games-grid" id="grid-popular"></div>
+      </div>
+
+      <!-- Trending Games -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">Trending Now</h2>
+        </div>
+        <div class="games-grid" id="grid-trending"></div>
+      </div>
+
+      <!-- Recently Added / Upcoming -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">Recently Added &amp; Upcoming</h2>
+        </div>
+        <div class="games-grid" id="grid-recently-added"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: ALL GAMES / CATEGORIES / POPULAR / SEARCH VIEW
+         ====================================================================== -->
+    <section id="view-library" class="view-section">
+      <div class="section-header" style="flex-wrap:wrap;">
+        <h2 class="section-title" id="library-heading">All 3D Games Library</h2>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="cat-chip active" id="filter-status-all" onclick="App.setStatusFilter('all')">All Titles (8)</button>
+          <button class="cat-chip" id="filter-status-playable" onclick="App.setStatusFilter('playable')">Playable Now (4)</button>
+          <button class="cat-chip" id="filter-status-soon" onclick="App.setStatusFilter('soon')">Coming Soon (4)</button>
+        </div>
+      </div>
+
+      <div class="category-bar" id="library-category-bar"></div>
+
+      <!-- Playable Games Grid -->
+      <div class="section-block" id="library-playable-section">
+        <div class="section-header">
+          <h3 class="section-title" style="font-size:1.1rem;">Instant Playable 3D Games</h3>
+        </div>
+        <div class="games-grid" id="grid-library-playable"></div>
+      </div>
+
+      <!-- Coming Soon Games Grid -->
+      <div class="section-block" id="library-soon-section">
+        <div class="section-header">
+          <h3 class="section-title" style="font-size:1.1rem;">Coming Soon to GameZone</h3>
+        </div>
+        <div class="games-grid" id="grid-library-soon"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: DEDICATED INDIVIDUAL GAME PLAYER VIEW
+         ====================================================================== -->
+    <section id="view-player" class="view-section">
+      <div class="player-topbar">
+        <button class="back-btn" onclick="App.exitGame()">
+          &larr; Back to Arcade
+        </button>
+        <div class="hud-pill-group">
+          <div class="hud-pill">Best Score: <span class="val" id="player-best-score">0</span></div>
+          <div class="hud-pill" id="player-category-pill">Category: <span class="val" id="player-category-label">3D</span></div>
+        </div>
+      </div>
+
+      <div class="player-shell" id="player-fullscreen-box">
+        <div class="viewport-wrapper" id="viewport-wrapper">
+          <!-- Three.js Canvas Mount -->
+          <div id="game-canvas-mount"></div>
+
+          <!-- Top In-Game Telemetry HUD -->
+          <div class="game-hud">
+            <div class="hud-pill-group">
+              <div class="hud-pill">SCORE: <span class="val" id="hud-score">0</span></div>
+              <div class="hud-pill" id="hud-extra-1-box">COINS: <span class="val" id="hud-extra-1">0</span></div>
+              <div class="hud-pill" id="hud-extra-2-box">SPEED: <span class="val" id="hud-extra-2">1.0x</span></div>
+            </div>
+          </div>
+
+          <!-- Dedicated Snooker Aim & Power Interactive HUD -->
+          <div class="snooker-controls-hud" id="snooker-hud">
+            <label>Aim: <input type="range" id="snooker-aim-slider" min="-180" max="180" value="0" oninput="GameEngine.snookerSetAim(this.value)" /></label>
+            <label>Power: <input type="range" id="snooker-power-slider" min="15" max="100" value="65" /></label>
+            <button class="shoot-btn" onclick="GameEngine.snookerShoot()">STRIKE CUE</button>
+            <button class="tool-btn" style="padding:0.4rem 0.7rem; font-size:0.82rem;" onclick="GameEngine.snookerToggleCam()">Camera</button>
+          </div>
+
+          <!-- Responsive Mobile On-Screen Touch Controls -->
+          <div class="touch-pad" id="mobile-touch-pad">
+            <div class="touch-cluster">
+              <button class="touch-btn" id="touch-left" aria-label="Move Left">&larr;</button>
+              <button class="touch-btn" id="touch-right" aria-label="Move Right">&rarr;</button>
+            </div>
+            <div class="touch-cluster">
+              <button class="touch-btn" id="touch-down" aria-label="Slide or Brake">&darr;</button>
+              <button class="touch-btn" id="touch-up" aria-label="Jump or Boost">&uarr;</button>
+            </div>
+          </div>
+
+          <!-- Loading / Start / Pause / Game Over Overlay -->
+          <div class="game-overlay" id="game-overlay">
+            <div class="loader-spinner" id="overlay-spinner" style="display:none;"></div>
+            <h2 class="overlay-title" id="overlay-title">Ready to Play</h2>
+            <p class="overlay-sub" id="overlay-desc">Press Start Game to enter the 3D arena.</p>
+            <div style="display:flex; gap:0.8rem; flex-wrap:wrap; justify-content:center;">
+              <button class="btn-primary" id="overlay-action-btn" onclick="GameEngine.startOrResume()">Start Game</button>
+              <button class="btn-secondary" id="overlay-restart-btn" style="display:none;" onclick="GameEngine.restart()">Play Again</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Player Toolbar -->
+        <div class="player-toolbar">
+          <div class="player-game-info">
+            <span id="toolbar-cat">3D Action</span>
+            <h2 id="toolbar-title">Cyber Subway 3D</h2>
+          </div>
+
+          <div class="toolbar-actions">
+            <button class="tool-btn primary-tool" onclick="GameEngine.startOrResume()">Start / Resume</button>
+            <button class="tool-btn" onclick="GameEngine.pause()">Pause</button>
+            <button class="tool-btn" onclick="GameEngine.restart()">Restart</button>
+            <button class="tool-btn" id="player-fav-btn" onclick="App.toggleCurrentGameFavorite()">&#9829; Favorite</button>
+            <button class="tool-btn" onclick="SoundFX.toggle()">Sound</button>
+            <button class="tool-btn" onclick="App.toggleFullscreen()">Fullscreen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructions & Controls Grid -->
+      <div class="details-grid">
+        <div class="glass-panel">
+          <h3>How to Play &amp; Objective</h3>
+          <p id="player-instructions" style="color:#cbd5e1; font-size:0.95rem;"></p>
+        </div>
+        <div class="glass-panel">
+          <h3>Keyboard Controls</h3>
+          <div id="player-keyboard-list"></div>
+        </div>
+        <div class="glass-panel">
+          <h3>Mobile &amp; Touch Controls</h3>
+          <div id="player-touch-list"></div>
+        </div>
+      </div>
+
+      <!-- Related Games -->
+      <div class="section-block">
+        <div class="section-header">
+          <h2 class="section-title">Related 3D Games</h2>
+        </div>
+        <div class="games-grid" id="grid-related-games"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 4: ABOUT & ARCHITECTURE VIEW
+         ====================================================================== -->
+    <section id="view-about" class="view-section">
+      <div class="about-hero">
+        <h1>About GameZone 3D Platform</h1>
+        <p style="color:#cbd5e1; max-width:820px; font-size:1.05rem; margin-bottom:1.5rem;">
+          GameZone is a next-generation browser-native 3D arcade built exclusively with pure HTML5, CSS3, Vanilla JavaScript, and WebGL (powered by Three.js). Every playable title runs directly in your browser at smooth framerates with zero downloads, zero plugins, procedural Web Audio API sound synthesis, and automatic local high-score saving.
+        </p>
+        <div class="details-grid" style="margin-bottom:1rem;">
+          <div class="glass-panel">
+            <h3>Pure Frontend Architecture</h3>
+            <p style="color:var(--text-muted); font-size:0.92rem;">Built without heavy frameworks or backend dependencies. Instant navigation, localStorage persistence for Favorites &amp; High Scores, and responsive touch-ready controls.</p>
+          </div>
+          <div class="glass-panel">
+            <h3>4 Custom 3D WebGL Engines</h3>
+            <p style="color:var(--text-muted); font-size:0.92rem;">Includes Cyber Subway 3D Endless Runner, Temple Relic 3D Jungle Runner, Pro 3D Snooker with Newtonian ball collisions, and Neon Drift 3D Car Racing.</p>
+          </div>
+        </div>
+        <h3 style="font-family:var(--font-display); color:var(--neon-cyan); margin:1.2rem 0 0.7rem; font-size:1.05rem;">Modular Project Architecture</h3>
+        <pre class="arch-tree">GameZone/
+├── index.html          # Main Single-Page Portal, Views, Hero &amp; Game Viewport
+├── css/style.css       # Dark Neon Glassmorphism Theme &amp; Responsive Grids
+└── js/
+    ├── main.js         # Router, Search, Favorites, localStorage &amp; SoundFX Synth
+    ├── games.js        # 8-Game Catalog Metadata &amp; Procedural Canvas Thumbnails
+    ├── runner.js       # Cyber Subway 3D Three.js Engine
+    ├── temple.js       # Temple Relic 3D Jungle Runner Engine
+    ├── snooker.js      # Pro 3D Snooker Physics &amp; Cue Engine
+    └── racing.js       # Neon Drift 3D Highway Racing Engine</pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================================
+       FOOTER
+       ======================================================================== -->
+  <footer>
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="brand" onclick="App.navigate('home')">
+          <div class="brand-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+          </div>
+          <span class="brand-text">GAMEZONE</span>
+        </div>
+        <p>Play Amazing 3D Games Online. No Downloads. No Installation. Just Play! Built for instant fun across desktop, tablet, and mobile.</p>
+        <div class="social-row">
+          <a href="#discord" class="social-link" aria-label="Discord" onclick="event.preventDefault(); App.toast('Joined GameZone Discord Community!')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028z"/></svg>
+          </a>
+          <a href="#youtube" class="social-link" aria-label="YouTube" onclick="event.preventDefault(); App.toast('Subscribed to GameZone 3D Channel!')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+          </a>
+          <a href="#twitter" class="social-link" aria-label="X / Twitter" onclick="event.preventDefault(); App.toast('Following @GameZone3D!')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Playable 3D Games</h4>
+        <ul class="footer-links">
+          <li><button onclick="App.launchGame('cyber-subway')">Cyber Subway 3D</button></li>
+          <li><button onclick="App.launchGame('temple-relic')">Temple Relic 3D</button></li>
+          <li><button onclick="App.launchGame('pro-snooker')">Pro 3D Snooker</button></li>
+          <li><button onclick="App.launchGame('neon-drift')">Neon Drift 3D Racing</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Categories</h4>
+        <ul class="footer-links">
+          <li><button onclick="App.navigateWithCategory('Runner')">3D Runners</button></li>
+          <li><button onclick="App.navigateWithCategory('Sports')">3D Sports</button></li>
+          <li><button onclick="App.navigateWithCategory('Racing')">3D Racing</button></li>
+          <li><button onclick="App.navigateWithCategory('Adventure')">3D Adventure</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul class="footer-links">
+          <li><button onclick="App.navigate('home')">Home</button></li>
+          <li><button onclick="App.navigate('games')">All Games</button></li>
+          <li><button onclick="App.navigate('popular')">Popular Games</button></li>
+          <li><button onclick="App.navigate('about')">About &amp; Tech</button></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 GameZone 3D Arcade. All rights reserved.</span>
+      <span>Powered by HTML5, CSS3, Vanilla JS &amp; Three.js WebGL</span>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ========================================================================
+       MODULAR VANILLA JAVASCRIPT ARCHITECTURE
+       ======================================================================== -->
+  <script>
+    /* ========================================================================
+       MODULE 1: PROCEDURAL WEB AUDIO SYNTHESIZER (sound.js)
+       Zero external audio URLs required; works reliably in all browsers
+       ======================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureCtx() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume();
+      }
+
+      function playTone(freq, type, duration, vol = 0.14, slideFreq = null) {
+        if (!enabled) return;
+        try {
+          ensureCtx();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          if (slideFreq) {
+            osc.frequency.exponentialRampToValueAtTime(slideFreq, ctx.currentTime + duration);
+          }
+          gain.gain.setValueAtTime(vol, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (e) { /* ignore audio policy block before first tap */ }
+      }
+
+      return {
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          document.getElementById('sound-icon-on').style.display = enabled ? 'block' : 'none';
+          document.getElementById('sound-icon-off').style.display = enabled ? 'none' : 'block';
+          App.toast(enabled ? 'Sound Effects: ON' : 'Sound Effects: MUTED');
+          if (enabled) this.click();
+        },
+        click() { playTone(520, 'sine', 0.08, 0.1, 760); },
+        coin() {
+          playTone(980, 'sine', 0.09, 0.14, 1320);
+          setTimeout(() => playTone(1320, 'triangle', 0.12, 0.12), 55);
+        },
+        jump() { playTone(240, 'sine', 0.18, 0.14, 580); },
+        slide() { playTone(320, 'triangle', 0.16, 0.12, 130); },
+        crash() { playTone(140, 'sawtooth', 0.38, 0.22, 42); },
+        clack() { playTone(880, 'triangle', 0.06, 0.18, 320); },
+        pocket() { playTone(440, 'sine', 0.25, 0.16, 880); }
+      };
+    })();
+
+    /* ========================================================================
+       MODULE 2: GAMES CATALOG & PROCEDURAL THUMBNAIL GENERATOR (games.js)
+       ======================================================================== */
+    const GAMES_CATALOG = [
+      {
+        id: 'cyber-subway',
+        title: 'Cyber Subway 3D',
+        category: 'Runner',
+        playable: true,
+        featured: true,
+        popular: true,
+        trending: true,
+        recentlyAdded: false,
+        rating: '4.9',
+        plays: '142K',
+        palette: ['#061329', '#00d4ff', '#9d4edd'],
+        desc: 'Dash through a neon futuristic metro! Dodge oncoming hover-trains, jump barriers, slide under laser gates, and collect cyber coins.',
+        instructions: 'Switch between 3 magnetic rail lanes, jump over low barriers, and slide beneath high overhead gates. Speed accelerates as your distance climbs!',
+        keyControls: [
+          { action: 'Move Left / Right', key: 'A / D or ← / →' },
+          { action: 'Jump Over Barrier', key: 'W / ↑ / Space' },
+          { action: 'Slide Under Gate', key: 'S / ↓' }
+        ],
+        touchControls: [
+          { action: 'Switch Lanes', key: 'Swipe Left/Right or Tap ← / →' },
+          { action: 'Jump / Slide', key: 'Swipe Up/Down or Tap ↑ / ↓' }
+        ]
+      },
+      {
+        id: 'temple-relic',
+        title: 'Temple Relic 3D',
+        category: 'Adventure',
+        playable: true,
+        featured: true,
+        popular: true,
+        trending: true,
+        recentlyAdded: true,
+        rating: '4.8',
+        plays: '118K',
+        palette: ['#091f16', '#10b981', '#fbbf24'],
+        desc: 'Sprint through an ancient overgrown jungle temple! Leap over fallen stone pillars, evade cursed totems, and gather golden sun idols.',
+        instructions: 'Navigate the ancient mossy stone causeway deep inside the jungle. Dodge temple ruins, leap over mossy logs, and collect golden relics for bonus points.',
+        keyControls: [
+          { action: 'Dodge Left / Right', key: 'A / D or ← / →' },
+          { action: 'Leap Over Ruins', key: 'W / ↑ / Space' },
+          { action: 'Duck Under Vines', key: 'S / ↓' }
+        ],
+        touchControls: [
+          { action: 'Steer Explorer', key: 'Swipe or Tap ← / →' },
+          { action: 'Jump / Duck', key: 'Swipe or Tap ↑ / ↓' }
+        ]
+      },
+      {
+        id: 'pro-snooker',
+        title: 'Pro 3D Snooker',
+        category: 'Sports',
+        playable: true,
+        featured: true,
+        popular: true,
+        trending: false,
+        recentlyAdded: true,
+        rating: '4.9',
+        plays: '96K',
+        palette: ['#062417', '#059669', '#ef4444'],
+        desc: 'Authentic 3D snooker table with realistic ball physics, precision cue aiming, power control, and full pocket scoring.',
+        instructions: 'Use the Aim slider (or drag directly on the table) to line up your cue stick with the white cue ball. Set your shot power and click STRIKE CUE to pot red (+1) and color (+2 to +7) balls!',
+        keyControls: [
+          { action: 'Fine Aim Left / Right', key: '← / → Arrows' },
+          { action: 'Strike Cue Ball', key: 'Spacebar or Strike Button' },
+          { action: 'Toggle Camera View', key: 'C Key' }
+        ],
+        touchControls: [
+          { action: 'Aim Cue Stick', key: 'Drag on Table or Aim Slider' },
+          { action: 'Set Power & Shoot', key: 'Power Slider + Strike Cue' }
+        ]
+      },
+      {
+        id: 'neon-drift',
+        title: 'Neon Drift 3D',
+        category: 'Racing',
+        playable: true,
+        featured: true,
+        popular: true,
+        trending: true,
+        recentlyAdded: false,
+        rating: '4.8',
+        plays: '165K',
+        palette: ['#130926', '#ff2a85', '#00f5d4'],
+        desc: 'High-speed midnight highway racing in a twin-turbo cyber sports car! Weave past rival traffic and trigger nitro boost.',
+        instructions: 'Steer across the 4-lane neon expressway, overtake rival sports cars at high speed, and hold Nitro Boost to multiply your distance score without crashing.',
+        keyControls: [
+          { action: 'Steer Left / Right', key: 'A / D or ← / →' },
+          { action: 'Nitro Acceleration', key: 'W / ↑' },
+          { action: 'Brake / Slow Down', key: 'S / ↓' }
+        ],
+        touchControls: [
+          { action: 'Steer Car', key: 'Hold ← / → Buttons' },
+          { action: 'Nitro / Brake', key: 'Hold ↑ / ↓ Buttons' }
+        ]
+      },
+      {
+        id: 'eight-ball-pool',
+        title: '3D 8 Ball Pool',
+        category: 'Sports',
+        playable: false,
+        featured: false,
+        popular: true,
+        trending: false,
+        recentlyAdded: true,
+        rating: '4.7',
+        plays: 'Soon',
+        palette: ['#0a192f', '#38bdf8', '#f59e0b'],
+        desc: 'Multiplayer-ready 8-Ball pub billiards with solids, stripes, spin english, and tournament brackets.'
+      },
+      {
+        id: 'moto-gp-3d',
+        title: '3D Bike Racing',
+        category: 'Racing',
+        playable: false,
+        featured: false,
+        popular: false,
+        trending: true,
+        recentlyAdded: true,
+        rating: '4.6',
+        plays: 'Soon',
+        palette: ['#1e1024', '#a855f7', '#00d4ff'],
+        desc: 'Lean into sharp apexes at 300 KM/H on a futuristic superbike across coastal & neon circuits.'
+      },
+      {
+        id: 'world-football-3d',
+        title: '3D Football Striker',
+        category: 'Sports',
+        playable: false,
+        featured: false,
+        popular: true,
+        trending: false,
+        recentlyAdded: false,
+        rating: '4.8',
+        plays: 'Soon',
+        palette: ['#062016', '#22c55e', '#38bdf8'],
+        desc: 'Curve free-kicks around the defensive wall and beat the goalkeeper in packed 3D stadiums.'
+      },
+      {
+        id: 'crystal-quest-3d',
+        title: '3D Adventure Quest',
+        category: 'Adventure',
+        playable: false,
+        featured: false,
+        popular: false,
+        trending: false,
+        recentlyAdded: true,
+        rating: '4.7',
+        plays: 'Soon',
+        palette: ['#13112b', '#818cf8', '#00f5d4'],
+        desc: 'Explore floating sky islands, solve ancient rune puzzles, and unlock elemental crystal powers.'
+      }
+    ];
+
+    /* Generates crisp, reliable Data-URL SVG/Canvas artwork for every game card */
+    function generateGameThumbnail(game) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 400;
+      const ctx = canvas.getContext('2d');
+      const [c1, c2, c3] = game.palette;
+
+      // Rich radial/linear gradient backdrop
+      const bg = ctx.createLinearGradient(0, 0, 640, 400);
+      bg.addColorStop(0, c1);
+      bg.addColorStop(0.55, '#0c1329');
+      bg.addColorStop(1, c3 + '55');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 640, 400);
+
+      // Perspective 3D Grid Floor
+      ctx.strokeStyle = c2 + '44';
+      ctx.lineWidth = 2;
+      for (let i = -8; i <= 8; i++) {
+        ctx.beginPath();
+        ctx.moveTo(320 + i * 24, 210);
+        ctx.lineTo(320 + i * 95, 400);
+        ctx.stroke();
+      }
+      for (let y = 225; y < 400; y += 28) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(640, y);
+        ctx.stroke();
+      }
+
+      // Glowing Sun / Orb
+      const orb = ctx.createRadialGradient(320, 165, 10, 320, 165, 130);
+      orb.addColorStop(0, c2);
+      orb.addColorStop(0.5, c3 + '88');
+      orb.addColorStop(1, 'transparent');
+      ctx.fillStyle = orb;
+      ctx.beginPath();
+      ctx.arc(320, 165, 130, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Custom Iconic 3D Vector Emblem per Game
+      ctx.save();
+      ctx.translate(320, 185);
+      if (game.id === 'cyber-subway') {
+        // Neon Train Silhouette
+        ctx.fillStyle = '#0f172a';
+        ctx.strokeStyle = '#00f5d4';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(-75, -65, 150, 115, 18);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#00d4ff';
+        ctx.fillRect(-55, -45, 110, 42);
+        // Headlights
+        ctx.fillStyle = '#ffd166';
+        ctx.beginPath(); ctx.arc(-45, 25, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(45, 25, 11, 0, Math.PI * 2); ctx.fill();
+      } else if (game.id === 'temple-relic') {
+        // Golden Pyramid & Idol
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.moveTo(0, -80); ctx.lineTo(95, 55); ctx.lineTo(-95, 55); ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.fillStyle = '#064e3b';
+        ctx.beginPath(); ctx.arc(0, 5, 22, 0, Math.PI * 2); ctx.fill();
+      } else if (game.id === 'pro-snooker') {
+        // Snooker Balls & Cue
+        const balls = [
+          { x: -35, y: 10, col: '#ef4444' },
+          { x: 10, y: -15, col: '#eab308' },
+          { x: 45, y: 18, col: '#3b82f6' },
+          { x: -10, y: 35, col: '#ffffff' }
+        ];
+        balls.forEach(b => {
+          ctx.fillStyle = b.col;
+          ctx.beginPath(); ctx.arc(b.x, b.y, 24, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.beginPath(); ctx.arc(b.x - 7, b.y - 7, 6, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (game.id === 'neon-drift') {
+        // Sleek Supercar Rear
+        ctx.fillStyle = '#111827';
+        ctx.strokeStyle = '#ff2a85';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(-95, 35); ctx.lineTo(-75, -25); ctx.lineTo(75, -25); ctx.lineTo(95, 35); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#00f5d4';
+        ctx.fillRect(-82, 8, 45, 10);
+        ctx.fillRect(37, 8, 45, 10);
+      } else {
+        // 3D Crystal Emblem for Upcoming Games
+        ctx.strokeStyle = c2;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(0, -75); ctx.lineTo(65, 0); ctx.lineTo(0, 75); ctx.lineTo(-65, 0); ctx.closePath();
+        ctx.fillStyle = c2 + '33';
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+
+      // Title Watermark Banner
+      ctx.fillStyle = 'rgba(5, 8, 20, 0.72)';
+      ctx.fillRect(0, 325, 640, 75);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 28px Orbitron, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(game.title.toUpperCase(), 320, 372);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    GAMES_CATALOG.forEach(g => { g.thumb = generateGameThumbnail(g); });
+
+    /* ========================================================================
+       MODULE 3: THREE.JS 3D GAME ENGINES (runner.js, temple.js, snooker.js, racing.js)
+       ======================================================================== */
+    const GameEngine = (() => {
+      let currentGameId = null;
+      let renderer = null;
+      let scene = null;
+      let camera = null;
+      let animFrameId = null;
+      let state = 'idle'; // 'idle' | 'playing' | 'paused' | 'gameover'
+      let score = 0;
+      let extra1 = 0;
+      let extra2 = '1.0x';
+      let lastTime = 0;
+      let cleanupFn = null;
+
+      // Game-specific internal states
+      let runnerState = null;
+      let snookerState = null;
+      let racingState = null;
+
+      const mountEl = () => document.getElementById('game-canvas-mount');
+
+      function updateHUD() {
+        document.getElementById('hud-score').textContent = Math.floor(score);
+        document.getElementById('hud-extra-1').textContent = extra1;
+        document.getElementById('hud-extra-2').textContent = extra2;
+      }
+
+      function showOverlay(title, desc, btnText = 'Start Game', showRestart = false, loading = false) {
+        const ov = document.getElementById('game-overlay');
+        document.getElementById('overlay-title').textContent = title;
+        document.getElementById('overlay-desc').textContent = desc;
+        const actBtn = document.getElementById('overlay-action-btn');
+        actBtn.textContent = btnText;
+        actBtn.style.display = loading ? 'none' : 'inline-flex';
+        document.getElementById('overlay-restart-btn').style.display = showRestart ? 'inline-flex' : 'none';
+        document.getElementById('overlay-spinner').style.display = loading ? 'block' : 'none';
+        ov.classList.remove('hidden');
+      }
+
+      function hideOverlay() {
+        document.getElementById('game-overlay').classList.add('hidden');
+      }
+
+      function disposeScene() {
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+        if (cleanupFn) { cleanupFn(); cleanupFn = null; }
+        if (renderer) {
+          renderer.dispose();
+          if (renderer.domElement && renderer.domElement.parentNode) {
+            renderer.domElement.parentNode.removeChild(renderer.domElement);
+          }
+          renderer = null;
+        }
+        scene = null;
+        camera = null;
+      }
+
+      function initRenderer() {
+        const mount = mountEl();
+        mount.innerHTML = '';
+        const w = mount.clientWidth || 800;
+        const h = mount.clientHeight || 500;
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.shadowMap.enabled = true;
+        mount.appendChild(renderer.domElement);
+
+        const onResize = () => {
+          if (!renderer || !camera) return;
+          const nw = mount.clientWidth || 800;
+          const nh = mount.clientHeight || 500;
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        };
+        window.addEventListener('resize', onResize);
+        return () => window.removeEventListener('resize', onResize);
+      }
+
+      /* ----------------------------------------------------------------------
+         3D ENGINE A & B: ENDLESS RUNNER (Cyber Subway 3D & Temple Relic 3D)
+         ---------------------------------------------------------------------- */
+      function buildRunnerWorld(isTemple) {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(isTemple ? 0x0b1f14 : 0x050816);
+        scene.fog = new THREE.FogExp2(isTemple ? 0x0b1f14 : 0x050816, 0.022);
+
+        camera = new THREE.PerspectiveCamera(62, (mountEl().clientWidth || 800) / (mountEl().clientHeight || 500), 0.1, 140);
+        camera.position.set(0, 5.2, 8.8);
+        camera.lookAt(0, 1.6, -8);
+
+        // Lights
+        const hemi = new THREE.HemisphereLight(isTemple ? 0xa7f3d0 : 0x00d4ff, 0x090d16, 1.1);
+        scene.add(hemi);
+        const dirLight = new THREE.DirectionalLight(isTemple ? 0xfde68a : 0xffffff, 1.1);
+        dirLight.position.set(8, 18, 10);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+
+        // Ground & 3 Lanes
+        const trackGeo = new THREE.PlaneGeometry(11, 220);
+        const trackMat = new THREE.MeshStandardMaterial({
+          color: isTemple ? 0x292524 : 0x0f172a,
+          roughness: 0.75
+        });
+        const track = new THREE.Mesh(trackGeo, trackMat);
+        track.rotation.x = -Math.PI / 2;
+        track.position.z = -80;
+        track.receiveShadow = true;
+        scene.add(track);
+
+        // Lane Dividers
+        const laneX = [-2.6, 0, 2.6];
+        laneX.forEach(lx => {
+          const rail = new THREE.Mesh(
+            new THREE.BoxGeometry(0.14, 0.06, 220),
+            new THREE.MeshBasicMaterial({ color: isTemple ? 0xd97706 : 0x00f5d4 })
+          );
+          rail.position.set(lx, 0.03, -80);
+          scene.add(rail);
+        });
+
+        // Side Environment Scenery (Neon Pillars or Jungle Trees & Ruins)
+        const scenery = [];
+        for (let i = 0; i < 28; i++) {
+          const z = -i * 7.5;
+          [-7.2, 7.2].forEach(sx => {
+            const grp = new THREE.Group();
+            if (isTemple) {
+              // Jungle Tree + Mossy Stone Column
+              const trunk = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.35, 0.5, 4.5, 7),
+                new THREE.MeshStandardMaterial({ color: 0x451a03 })
+              );
+              trunk.position.y = 2.25;
+              const leaves = new THREE.Mesh(
+                new THREE.DodecahedronGeometry(2.1),
+                new THREE.MeshStandardMaterial({ color: 0x15803d })
+              );
+              leaves.position.y = 5.1;
+              grp.add(trunk, leaves);
+            } else {
+              // Cyber Neon Pylon
+              const col = new THREE.Mesh(
+                new THREE.BoxGeometry(0.8, 7.5, 0.8),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b })
+              );
+              col.position.y = 3.75;
+              const strip = new THREE.Mesh(
+                new THREE.BoxGeometry(0.9, 6.8, 0.2),
+                new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x00d4ff : 0x9d4edd })
+              );
+              strip.position.y = 3.75;
+              grp.add(col, strip);
+            }
+            grp.position.set(sx, 0, z);
+            scene.add(grp);
+            scenery.push(grp);
+          });
+        }
+
+        // 3D Player Character
+        const player = new THREE.Group();
+        const bodyMat = new THREE.MeshStandardMaterial({ color: isTemple ? 0xf59e0b : 0x00d4ff, metalness: 0.3, roughness: 0.3 });
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.25, 0.6), bodyMat);
+        torso.position.y = 1.45;
+        torso.castShadow = true;
+        const head = new THREE.Mesh(
+          new THREE.SphereGeometry(0.42, 16, 16),
+          new THREE.MeshStandardMaterial({ color: isTemple ? 0xfde68a : 0xffffff })
+        );
+        head.position.y = 2.42;
+        const visor = new THREE.Mesh(
+          new THREE.BoxGeometry(0.65, 0.22, 0.35),
+          new THREE.MeshBasicMaterial({ color: isTemple ? 0x78350f : 0xff2a85 })
+        );
+        visor.position.set(0, 2.45, -0.28);
+
+        const legGeo = new THREE.BoxGeometry(0.32, 0.85, 0.35);
+        const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+        const leftLeg = new THREE.Mesh(legGeo, legMat);
+        leftLeg.position.set(-0.26, 0.45, 0);
+        const rightLeg = new THREE.Mesh(legGeo, legMat);
+        rightLeg.position.set(0.26, 0.45, 0);
+
+        player.add(torso, head, visor, leftLeg, rightLeg);
+        scene.add(player);
+
+        runnerState = {
+          isTemple,
+          lane: 1, // 0, 1, 2
+          laneX,
+          yVel: 0,
+          isJumping: false,
+          slideTimer: 0,
+          speed: 24,
+          spawnTimer: 0,
+          obstacles: [],
+          coins: [],
+          scenery,
+          player,
+          leftLeg,
+          rightLeg,
+          runCycle: 0
+        };
+      }
+
+      function spawnRunnerEntity() {
+        const r = runnerState;
+        const laneIdx = Math.floor(Math.random() * 3);
+        const x = r.laneX[laneIdx];
+        const z = -95;
+        const roll = Math.random();
+
+        if (roll < 0.62) {
+          // Obstacle: 0 = Low Barrier (Jump), 1 = High Gate (Slide), 2 = Full Train/Totem (Switch Lane)
+          const type = Math.floor(Math.random() * 3);
+          let mesh;
+          if (type === 0) {
+            mesh = new THREE.Mesh(
+              new THREE.BoxGeometry(1.9, 1.05, 0.9),
+              new THREE.MeshStandardMaterial({ color: r.isTemple ? 0x78350f : 0xff2a85 })
+            );
+            mesh.position.set(x, 0.52, z);
+          } else if (type === 1) {
+            mesh = new THREE.Group();
+            const beam = new THREE.Mesh(
+              new THREE.BoxGeometry(2.1, 1.1, 0.8),
+              new THREE.MeshStandardMaterial({ color: r.isTemple ? 0x059669 : 0x9d4edd })
+            );
+            beam.position.y = 2.25;
+            const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 2.8, 0.4), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+            p1.position.set(-0.95, 1.4, 0);
+            const p2 = p1.clone(); p2.position.x = 0.95;
+            mesh.add(beam, p1, p2);
+            mesh.position.set(x, 0, z);
+          } else {
+            mesh = new THREE.Mesh(
+              new THREE.BoxGeometry(2.0, 2.7, 5.5),
+              new THREE.MeshStandardMaterial({ color: r.isTemple ? 0x57534e : 0x1d4ed8 })
+            );
+            mesh.position.set(x, 1.35, z);
+          }
+          scene.add(mesh);
+          r.obstacles.push({ mesh, lane: laneIdx, type, z });
+        } else {
+          // Row of 3 Collectible Coins / Golden Idols
+          for (let c = 0; c < 3; c++) {
+            const coin = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.45, 0.45, 0.16, 16),
+              new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xb45309, metalness: 0.7, roughness: 0.2 })
+            );
+            coin.rotation.x = Math.PI / 2;
+            coin.position.set(x, 1.15, z - c * 2.6);
+            scene.add(coin);
+            r.coins.push({ mesh: coin, lane: laneIdx, z: z - c * 2.6 });
+          }
+        }
+      }
+
+      function updateRunner(dt) {
+        const r = runnerState;
+        r.speed = Math.min(52, r.speed + dt * 0.55);
+        score += dt * r.speed * 0.6;
+        extra2 = (r.speed / 24).toFixed(1) + 'x';
+
+        // Smooth Lane Interpolation
+        const targetX = r.laneX[r.lane];
+        r.player.position.x += (targetX - r.player.position.x) * Math.min(1, dt * 14);
+
+        // Jump Physics
+        if (r.isJumping) {
+          r.player.position.y += r.yVel * dt;
+          r.yVel -= 34 * dt;
+          if (r.player.position.y <= 0) {
+            r.player.position.y = 0;
+            r.isJumping = false;
+            r.yVel = 0;
+          }
+        }
+
+        // Slide Scale Animation
+        if (r.slideTimer > 0) {
+          r.slideTimer -= dt;
+          r.player.scale.y = 0.48;
+        } else {
+          r.player.scale.y = 1.0;
+        }
+
+        // Running Leg Swing
+        r.runCycle += dt * r.speed * 0.65;
+        r.leftLeg.rotation.x = Math.sin(r.runCycle) * 0.75;
+        r.rightLeg.rotation.x = -Math.sin(r.runCycle) * 0.75;
+
+        // Scroll Scenery
+        r.scenery.forEach(s => {
+          s.position.z += r.speed * dt;
+          if (s.position.z > 12) s.position.z -= 210;
+        });
+
+        // Spawn Entities
+        r.spawnTimer -= dt;
+        if (r.spawnTimer <= 0) {
+          spawnRunnerEntity();
+          r.spawnTimer = Math.max(0.55, 1.35 - (r.speed - 24) * 0.022);
+        }
+
+        // Move & Check Obstacles
+        for (let i = r.obstacles.length - 1; i >= 0; i--) {
+          const ob = r.obstacles[i];
+          ob.z += r.speed * dt;
+          ob.mesh.position.z = ob.z;
+
+          const zSpan = ob.type === 2 ? 2.8 : 0.75;
+          if (Math.abs(ob.z) < zSpan && ob.lane === r.lane) {
+            let hit = true;
+            if (ob.type === 0 && r.player.position.y > 0.95) hit = false;
+            if (ob.type === 1 && r.slideTimer > 0) hit = false;
+            if (hit) {
+              SoundFX.crash();
+              triggerGameOver();
+              return;
+            }
+          }
+          if (ob.z > 14) {
+            scene.remove(ob.mesh);
+            r.obstacles.splice(i, 1);
+          }
+        }
+
+        // Move & Collect Coins
+        for (let i = r.coins.length - 1; i >= 0; i--) {
+          const cn = r.coins[i];
+          cn.z += r.speed * dt;
+          cn.mesh.position.z = cn.z;
+          cn.mesh.rotation.z += dt * 4;
+
+          if (Math.abs(cn.z) < 1.1 && cn.lane === r.lane && r.player.position.y < 1.8) {
+            SoundFX.coin();
+            extra1 += 1;
+            score += 25;
+            scene.remove(cn.mesh);
+            r.coins.splice(i, 1);
+            continue;
+          }
+          if (cn.z > 14) {
+            scene.remove(cn.mesh);
+            r.coins.splice(i, 1);
+          }
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         3D ENGINE C: PRO 3D SNOOKER (snooker.js)
+         ---------------------------------------------------------------------- */
+      function buildSnookerWorld() {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x070b18);
+
+        camera = new THREE.PerspectiveCamera(50, (mountEl().clientWidth || 800) / (mountEl().clientHeight || 500), 0.1, 100);
+        camera.position.set(0, 12.5, 11.5);
+        camera.lookAt(0, 0, 0);
+
+        const amb = new THREE.AmbientLight(0xffffff, 0.7);
+        scene.add(amb);
+        const spot = new THREE.SpotLight(0xffffff, 1.1);
+        spot.position.set(0, 18, 4);
+        spot.castShadow = true;
+        scene.add(spot);
+
+        // Table Dimensions: Width 8, Length 14
+        const tableW = 8, tableL = 14;
+        const baize = new THREE.Mesh(
+          new THREE.BoxGeometry(tableW, 0.4, tableL),
+          new THREE.MeshStandardMaterial({ color: 0x0b6e4f, roughness: 0.8 })
+        );
+        baize.position.y = -0.2;
+        scene.add(baize);
+
+        // Wooden Rails
+        const woodMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.4 });
+        const railLong1 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, tableL + 1.2), woodMat);
+        railLong1.position.set(-tableW / 2 - 0.3, 0.15, 0);
+        const railLong2 = railLong1.clone(); railLong2.position.x = tableW / 2 + 0.3;
+        const railShort1 = new THREE.Mesh(new THREE.BoxGeometry(tableW + 1.2, 0.7, 0.6), woodMat);
+        railShort1.position.set(0, 0.15, -tableL / 2 - 0.3);
+        const railShort2 = railShort1.clone(); railShort2.position.z = tableL / 2 + 0.3;
+        scene.add(railLong1, railLong2, railShort1, railShort2);
+
+        // 6 Pockets
+        const pocketCoords = [
+          [-tableW / 2 + 0.15, -tableL / 2 + 0.15],
+          [tableW / 2 - 0.15, -tableL / 2 + 0.15],
+          [-tableW / 2 + 0.1, 0],
+          [tableW / 2 - 0.1, 0],
+          [-tableW / 2 + 0.15, tableL / 2 - 0.15],
+          [tableW / 2 - 0.15, tableL / 2 - 0.15]
+        ];
+        pocketCoords.forEach(([px, pz]) => {
+          const pMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.48, 0.48, 0.08, 20),
+            new THREE.MeshBasicMaterial({ color: 0x02040a })
+          );
+          pMesh.position.set(px, 0.02, pz);
+          scene.add(pMesh);
+        });
+
+        // Create Balls (Cue Ball + Red Triangle + Color Balls)
+        const radius = 0.26;
+        const ballGeo = new THREE.SphereGeometry(radius, 24, 24);
+        const balls = [];
+
+        function addBall(x, z, color, pts, isCue = false) {
+          const mesh = new THREE.Mesh(
+            ballGeo,
+            new THREE.MeshStandardMaterial({ color, roughness: 0.18, metalness: 0.15 })
+          );
+          mesh.position.set(x, radius, z);
+          scene.add(mesh);
+          balls.push({ x, z, vx: 0, vz: 0, radius, pts, isCue, potted: false, mesh });
+        }
+
+        // Cue Ball
+        addBall(0, 4.2, 0xffffff, 0, true);
+
+        // Red Pack (Triangle)
+        let rowStartZ = -2.2;
+        for (let row = 0; row < 4; row++) {
+          for (let col = 0; col <= row; col++) {
+            const bx = (col - row / 2) * (radius * 2.15);
+            const bz = rowStartZ - row * (radius * 1.9);
+            addBall(bx, bz, 0xdc2626, 1);
+          }
+        }
+
+        // High-Value Snooker Color Balls
+        addBall(0, -5.2, 0x111827, 7); // Black
+        addBall(0, -1.2, 0xf472b6, 6); // Pink
+        addBall(0, 0.5, 0x2563eb, 5);  // Blue
+        addBall(-1.6, 3.2, 0xfacc15, 2); // Yellow
+        addBall(1.6, 3.2, 0x16a34a, 3);  // Green
+        addBall(0, 3.2, 0x92400e, 4);    // Brown
+
+        // 3D Aim Line & Cue Stick
+        const cueStick = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.05, 0.11, 5.2, 12),
+          new THREE.MeshStandardMaterial({ color: 0xd97706 })
+        );
+        cueStick.rotation.x = Math.PI / 2;
+        scene.add(cueStick);
+
+        const aimLineMat = new THREE.LineDashedMaterial({ color: 0x00f5d4, dashSize: 0.3, gapSize: 0.2 });
+        const aimLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0.25, 0), new THREE.Vector3(0, 0.25, -5)]);
+        const aimLine = new THREE.Line(aimLineGeo, aimLineMat);
+        scene.add(aimLine);
+
+        snookerState = {
+          tableW, tableL, balls, pocketCoords,
+          aimAngle: 0, // radians (0 = straight up -Z)
+          cueStick, aimLine,
+          camTop: false,
+          shots: 0
+        };
+        document.getElementById('snooker-hud').classList.add('visible');
+      }
+
+      function updateSnooker(dt) {
+        const s = snookerState;
+        const cueBall = s.balls[0];
+        let moving = false;
+
+        // Integrate velocities & friction
+        s.balls.forEach(b => {
+          if (b.potted) return;
+          b.x += b.vx * dt;
+          b.z += b.vz * dt;
+          b.vx *= Math.pow(0.28, dt);
+          b.vz *= Math.pow(0.28, dt);
+          if (Math.hypot(b.vx, b.vz) < 0.08) {
+            b.vx = 0; b.vz = 0;
+          } else {
+            moving = true;
+          }
+
+          // Cushion Bounces
+          const maxX = s.tableW / 2 - b.radius;
+          const maxZ = s.tableL / 2 - b.radius;
+          if (b.x < -maxX) { b.x = -maxX; b.vx = Math.abs(b.vx) * 0.85; SoundFX.clack(); }
+          if (b.x > maxX)  { b.x = maxX;  b.vx = -Math.abs(b.vx) * 0.85; SoundFX.clack(); }
+          if (b.z < -maxZ) { b.z = -maxZ; b.vz = Math.abs(b.vz) * 0.85; SoundFX.clack(); }
+          if (b.z > maxZ)  { b.z = maxZ;  b.vz = -Math.abs(b.vz) * 0.85; SoundFX.clack(); }
+
+          // Pocket Detection
+          s.pocketCoords.forEach(([px, pz]) => {
+            if (Math.hypot(b.x - px, b.z - pz) < 0.56) {
+              SoundFX.pocket();
+              if (b.isCue) {
+                // Respawn cue ball in D-zone
+                b.x = 0; b.z = 4.2; b.vx = 0; b.vz = 0;
+                score = Math.max(0, score - 4);
+                App.toast('Cue Ball Foul! -4 Points');
+              } else {
+                b.potted = true;
+                b.mesh.visible = false;
+                score += b.pts;
+                extra1 += 1;
+                App.toast(`Ball Potted! +${b.pts} Points`);
+              }
+            }
+          });
+
+          b.mesh.position.set(b.x, b.radius, b.z);
+        });
+
+        // Elastic Ball-to-Ball Collisions
+        for (let i = 0; i < s.balls.length; i++) {
+          for (let j = i + 1; j < s.balls.length; j++) {
+            const a = s.balls[i], b = s.balls[j];
+            if (a.potted || b.potted) continue;
+            const dx = b.x - a.x;
+            const dz = b.z - a.z;
+            const dist = Math.hypot(dx, dz);
+            const minDist = a.radius + b.radius;
+            if (dist > 0 && dist < minDist) {
+              const nx = dx / dist, nz = dz / dist;
+              const overlap = (minDist - dist) * 0.5;
+              a.x -= nx * overlap; a.z -= nz * overlap;
+              b.x += nx * overlap; b.z += nz * overlap;
+
+              const dvx = a.vx - b.vx;
+              const dvz = a.vz - b.vz;
+              const dot = dvx * nx + dvz * nz;
+              if (dot > 0) {
+                SoundFX.clack();
+                const imp = dot * 0.94;
+                a.vx -= imp * nx; a.vz -= imp * nz;
+                b.vx += imp * nx; b.vz += imp * nz;
+              }
+            }
+          }
+        }
+
+        // Update Cue Stick & Aim Line when stationary
+        s.cueStick.visible = !moving;
+        s.aimLine.visible = !moving;
+        if (!moving) {
+          const dirX = Math.sin(s.aimAngle);
+          const dirZ = -Math.cos(s.aimAngle);
+          s.cueStick.position.set(cueBall.x - dirX * 3.1, 0.35, cueBall.z - dirZ * 3.1);
+          s.cueStick.rotation.y = -s.aimAngle;
+
+          const pts = [
+            new THREE.Vector3(cueBall.x, 0.25, cueBall.z),
+            new THREE.Vector3(cueBall.x + dirX * 5.5, 0.25, cueBall.z + dirZ * 5.5)
+          ];
+          s.aimLine.geometry.setFromPoints(pts);
+          s.aimLine.computeLineDistances();
+        }
+
+        // Check if all object balls potted
+        const remaining = s.balls.filter(b => !b.isCue && !b.potted).length;
+        if (remaining === 0) {
+          showOverlay('Frame Cleared!', `Final Snooker Break Score: ${Math.floor(score)}`, 'New Frame', true);
+          state = 'gameover';
+          App.saveHighScore(currentGameId, Math.floor(score));
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         3D ENGINE D: NEON DRIFT 3D CAR RACING (racing.js)
+         ---------------------------------------------------------------------- */
+      function buildRacingWorld() {
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x070514);
+        scene.fog = new THREE.FogExp2(0x070514, 0.016);
+
+        camera = new THREE.PerspectiveCamera(65, (mountEl().clientWidth || 800) / (mountEl().clientHeight || 500), 0.1, 160);
+        camera.position.set(0, 4.4, 8.2);
+        camera.lookAt(0, 1.2, -12);
+
+        scene.add(new THREE.HemisphereLight(0x00d4ff, 0x1e1b4b, 1.2));
+        const sun = new THREE.DirectionalLight(0xff2a85, 1.0);
+        sun.position.set(5, 15, 8);
+        scene.add(sun);
+
+        // 4-Lane Highway Road
+        const roadW = 13;
+        const road = new THREE.Mesh(
+          new THREE.PlaneGeometry(roadW, 260),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 })
+        );
+        road.rotation.x = -Math.PI / 2;
+        road.position.z = -100;
+        scene.add(road);
+
+        // Neon Guardrails
+        [-roadW / 2, roadW / 2].forEach(gx => {
+          const barrier = new THREE.Mesh(
+            new THREE.BoxGeometry(0.4, 0.9, 260),
+            new THREE.MeshBasicMaterial({ color: 0x00f5d4 })
+          );
+          barrier.position.set(gx, 0.45, -100);
+          scene.add(barrier);
+        });
+
+        // Dashed Lane Lines
+        const dashes = [];
+        [-3.25, 0, 3.25].forEach(lx => {
+          for (let z = 10; z > -220; z -= 9) {
+            const d = new THREE.Mesh(
+              new THREE.PlaneGeometry(0.18, 4.2),
+              new THREE.MeshBasicMaterial({ color: 0x94a3b8 })
+            );
+            d.rotation.x = -Math.PI / 2;
+            d.position.set(lx, 0.02, z);
+            scene.add(d);
+            dashes.push(d);
+          }
+        });
+
+        // Player 3D Sports Car
+        function createSportsCar(bodyColor, glowColor) {
+          const car = new THREE.Group();
+          const chassis = new THREE.Mesh(
+            new THREE.BoxGeometry(1.95, 0.65, 3.8),
+            new THREE.MeshStandardMaterial({ color: bodyColor, metalness: 0.6, roughness: 0.25 })
+          );
+          chassis.position.y = 0.55;
+          const cabin = new THREE.Mesh(
+            new THREE.BoxGeometry(1.45, 0.52, 1.8),
+            new THREE.MeshStandardMaterial({ color: 0x020617, metalness: 0.9, roughness: 0.1 })
+          );
+          cabin.position.set(0, 1.05, -0.15);
+          const tailLight = new THREE.Mesh(
+            new THREE.BoxGeometry(1.75, 0.16, 0.12),
+            new THREE.MeshBasicMaterial({ color: glowColor })
+          );
+          tailLight.position.set(0, 0.65, 1.91);
+          car.add(chassis, cabin, tailLight);
+          return car;
+        }
+
+        const playerCar = createSportsCar(0x00d4ff, 0xff2a85);
+        scene.add(playerCar);
+
+        racingState = {
+          roadW,
+          playerCar,
+          carX: 0,
+          speed: 38,
+          steerDir: 0,
+          throttle: 0,
+          dashes,
+          traffic: [],
+          spawnTimer: 0
+        };
+      }
+
+      function updateRacing(dt) {
+        const rc = racingState;
+        const targetSpeed = rc.throttle > 0 ? 74 : (rc.throttle < 0 ? 24 : 46);
+        rc.speed += (targetSpeed - rc.speed) * Math.min(1, dt * 4);
+
+        // Steering
+        rc.carX += rc.steerDir * 13 * dt;
+        const bound = rc.roadW / 2 - 1.3;
+        rc.carX = Math.max(-bound, Math.min(bound, rc.carX));
+        rc.playerCar.position.x = rc.carX;
+        rc.playerCar.rotation.z = -rc.steerDir * 0.08;
+
+        score += dt * rc.speed * 0.8;
+        extra1 = Math.floor(score / 10) + 'm';
+        extra2 = Math.round(rc.speed * 3.4) + ' KM/H';
+
+        // Scroll Road Dashes
+        rc.dashes.forEach(d => {
+          d.position.z += rc.speed * dt;
+          if (d.position.z > 14) d.position.z -= 234;
+        });
+
+        // Spawn Rival Traffic Cars
+        rc.spawnTimer -= dt;
+        if (rc.spawnTimer <= 0) {
+          const lanes = [-4.6, -1.55, 1.55, 4.6];
+          const lx = lanes[Math.floor(Math.random() * lanes.length)];
+          const rivalColors = [0x9d4edd, 0xf59e0b, 0xef4444, 0x10b981];
+          const col = rivalColors[Math.floor(Math.random() * rivalColors.length)];
+          const rival = new THREE.Group();
+          const body = new THREE.Mesh(
+            new THREE.BoxGeometry(1.9, 0.72, 3.7),
+            new THREE.MeshStandardMaterial({ color: col, metalness: 0.4, roughness: 0.3 })
+          );
+          body.position.y = 0.56;
+          const roof = new THREE.Mesh(
+            new THREE.BoxGeometry(1.4, 0.5, 1.7),
+            new THREE.MeshStandardMaterial({ color: 0x0f172a })
+          );
+          roof.position.y = 1.05;
+          rival.add(body, roof);
+          rival.position.set(lx, 0, -135);
+          scene.add(rival);
+          rc.traffic.push({ mesh: rival, x: lx, z: -135, speed: 18 + Math.random() * 10 });
+          rc.spawnTimer = Math.max(0.42, 1.15 - rc.speed * 0.008);
+        }
+
+        // Update Rival Cars & Collisions
+        for (let i = rc.traffic.length - 1; i >= 0; i--) {
+          const tr = rc.traffic[i];
+          tr.z += (rc.speed - tr.speed) * dt;
+          tr.mesh.position.z = tr.z;
+
+          if (Math.abs(tr.z) < 3.35 && Math.abs(tr.x - rc.carX) < 1.65) {
+            SoundFX.crash();
+            triggerGameOver();
+            return;
+          }
+          if (tr.z > 18) {
+            scene.remove(tr.mesh);
+            rc.traffic.splice(i, 1);
+          }
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         MAIN LOOP & INPUT CONTROLLERS
+         ---------------------------------------------------------------------- */
+      function triggerGameOver() {
+        state = 'gameover';
+        const finalPts = Math.floor(score);
+        App.saveHighScore(currentGameId, finalPts);
+        showOverlay('Game Over!', `Final Score: ${finalPts} pts — Great run in ${App.getGameTitle(currentGameId)}!`, 'Play Again', false);
+      }
+
+      function loop(now) {
+        animFrameId = requestAnimationFrame(loop);
+        const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+        lastTime = now;
+
+        if (state === 'playing') {
+          if (currentGameId === 'cyber-subway' || currentGameId === 'temple-relic') {
+            updateRunner(dt);
+          } else if (currentGameId === 'pro-snooker') {
+            updateSnooker(dt);
+          } else if (currentGameId === 'neon-drift') {
+            updateRacing(dt);
+          }
+          updateHUD();
+        }
+        if (renderer && scene && camera) {
+          renderer.render(scene, camera);
+        }
+      }
+
+      function handleAction(action, isDown = true) {
+        if (state !== 'playing') return;
+        if (currentGameId === 'cyber-subway' || currentGameId === 'temple-relic') {
+          if (!isDown || !runnerState) return;
+          if (action === 'left' && runnerState.lane > 0) { runnerState.lane--; SoundFX.click(); }
+          if (action === 'right' && runnerState.lane < 2) { runnerState.lane++; SoundFX.click(); }
+          if (action === 'up' && !runnerState.isJumping) {
+            runnerState.isJumping = true;
+            runnerState.yVel = 14.5;
+            runnerState.slideTimer = 0;
+            SoundFX.jump();
+          }
+          if (action === 'down') {
+            runnerState.slideTimer = 0.65;
+            if (runnerState.isJumping) runnerState.yVel = -18;
+            SoundFX.slide();
+          }
+        } else if (currentGameId === 'neon-drift' && racingState) {
+          if (action === 'left') racingState.steerDir = isDown ? -1 : (racingState.steerDir === -1 ? 0 : racingState.steerDir);
+          if (action === 'right') racingState.steerDir = isDown ? 1 : (racingState.steerDir === 1 ? 0 : racingState.steerDir);
+          if (action === 'up') racingState.throttle = isDown ? 1 : 0;
+          if (action === 'down') racingState.throttle = isDown ? -1 : 0;
+        } else if (currentGameId === 'pro-snooker' && snookerState && isDown) {
+          const slider = document.getElementById('snooker-aim-slider');
+          if (action === 'left') {
+            slider.value = Number(slider.value) - 5;
+            this.snookerSetAim(slider.value);
+          }
+          if (action === 'right') {
+            slider.value = Number(slider.value) + 5;
+            this.snookerSetAim(slider.value);
+          }
+          if (action === 'up') this.snookerShoot();
+        }
+      }
+
+      return {
+        loadGame(gameId) {
+          disposeScene();
+          currentGameId = gameId;
+          state = 'idle';
+          score = 0;
+          extra1 = 0;
+          extra2 = '1.0x';
+
+          document.getElementById('snooker-hud').classList.remove('visible');
+          const touchPad = document.getElementById('mobile-touch-pad');
+          touchPad.style.display = gameId === 'pro-snooker' ? 'none' : 'flex';
+
+          // Configure HUD labels per game
+          if (gameId === 'pro-snooker') {
+            document.getElementById('hud-extra-1-box').innerHTML = 'POTTED: <span class="val" id="hud-extra-1">0</span>';
+            document.getElementById('hud-extra-2-box').innerHTML = 'SHOTS: <span class="val" id="hud-extra-2">0</span>';
+          } else if (gameId === 'neon-drift') {
+            document.getElementById('hud-extra-1-box').innerHTML = 'DIST: <span class="val" id="hud-extra-1">0m</span>';
+            document.getElementById('hud-extra-2-box').innerHTML = 'SPEED: <span class="val" id="hud-extra-2">130 KM/H</span>';
+          } else {
+            document.getElementById('hud-extra-1-box').innerHTML = 'COINS: <span class="val" id="hud-extra-1">0</span>';
+            document.getElementById('hud-extra-2-box').innerHTML = 'SPEED: <span class="val" id="hud-extra-2">1.0x</span>';
+          }
+
+          showOverlay('Loading 3D Engine...', 'Initializing Three.js WebGL shaders & physics...', 'Start Game', false, true);
+
+          setTimeout(() => {
+            const resizeCleanup = initRenderer();
+            if (gameId === 'cyber-subway') buildRunnerWorld(false);
+            else if (gameId === 'temple-relic') buildRunnerWorld(true);
+            else if (gameId === 'pro-snooker') buildSnookerWorld();
+            else if (gameId === 'neon-drift') buildRacingWorld();
+
+            cleanupFn = resizeCleanup;
+            updateHUD();
+            lastTime = performance.now();
+            loop(lastTime);
+            showOverlay(App.getGameTitle(gameId), 'Engine Ready! Press Start Game to play.', 'Start Game', false, false);
+          }, 320);
+        },
+
+        startOrResume() {
+          SoundFX.click();
+          if (state === 'gameover') {
+            this.restart();
+            return;
+          }
+          state = 'playing';
+          hideOverlay();
+        },
+
+        pause() {
+          if (state === 'playing') {
+            state = 'paused';
+            SoundFX.click();
+            showOverlay('Game Paused', 'Take a breather! Click Resume when ready.', 'Resume Game', true);
+          }
+        },
+
+        restart() {
+          SoundFX.click();
+          if (currentGameId) {
+            this.loadGame(currentGameId);
+            setTimeout(() => {
+              state = 'playing';
+              hideOverlay();
+            }, 360);
+          }
+        },
+
+        stop() {
+          disposeScene();
+          state = 'idle';
+          currentGameId = null;
+        },
+
+        snookerSetAim(deg) {
+          if (!snookerState) return;
+          snookerState.aimAngle = (Number(deg) * Math.PI) / 180;
+        },
+
+        snookerShoot() {
+          if (!snookerState || state !== 'playing') return;
+          const cue = snookerState.balls[0];
+          if (Math.hypot(cue.vx, cue.vz) > 0.1) return;
+          const power = Number(document.getElementById('snooker-power-slider').value) * 0.24;
+          cue.vx = Math.sin(snookerState.aimAngle) * power;
+          cue.vz = -Math.cos(snookerState.aimAngle) * power;
+          snookerState.shots += 1;
+          extra2 = snookerState.shots;
+          SoundFX.clack();
+        },
+
+        snookerToggleCam() {
+          if (!snookerState || !camera) return;
+          snookerState.camTop = !snookerState.camTop;
+          if (snookerState.camTop) {
+            camera.position.set(0, 17.5, 0.1);
+          } else {
+            camera.position.set(0, 12.5, 11.5);
+          }
+          camera.lookAt(0, 0, 0);
+        },
+
+        input: handleAction
+      };
+    })();
+
+    /* ========================================================================
+       MODULE 4: MAIN PORTAL CONTROLLER, SEARCH, STORAGE & HERO 3D (main.js)
+       ======================================================================== */
+    const App = (() => {
+      const CATEGORIES = ['All', 'Runner', 'Adventure', 'Sports', 'Racing'];
+      let activeCategory = 'All';
+      let statusFilter = 'all';
+      let searchQuery = '';
+      let favoritesOnly = false;
+      let activeGameId = null;
+
+      // LocalStorage Helpers
+      const getStorage = (key, fallback) => {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch { return fallback; }
+      };
+      const setStorage = (key, val) => {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      };
+
+      let favorites = getStorage('gz_favorites', ['cyber-subway']);
+      let highScores = getStorage('gz_highscores', {});
+      let recentlyPlayed = getStorage('gz_recent', []);
+
+      function updateFavBadge() {
+        document.getElementById('fav-badge').textContent = favorites.length;
+      }
+
+      function renderCard(game) {
+        const isFav = favorites.includes(game.id);
+        const best = highScores[game.id] ? ` &bull; Best: ${highScores[game.id]}` : '';
+        return `
+          <article class="game-card">
+            <div class="card-thumb-wrap">
+              <img src="${game.thumb}" alt="${game.title} 3D Game Thumbnail" loading="lazy" />
+              <div class="card-badges">
+                <span class="status-badge ${game.playable ? 'badge-playable' : 'badge-soon'}">
+                  ${game.playable ? '3D Playable' : 'Coming Soon'}
+                </span>
+                <button class="fav-card-btn ${isFav ? 'liked' : ''}" title="Toggle Favorite" aria-label="Favorite ${game.title}" onclick="App.toggleFavorite('${game.id}', event)">
+                  &#9829;
+                </button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-meta">
+                <span>${game.category}${best}</span>
+                <span class="card-rating">&#9733; ${game.rating}</span>
+              </div>
+              <h3 class="card-title">${game.title}</h3>
+              <p class="card-desc">${game.desc}</p>
+              ${game.playable
+                ? `<button class="card-play-btn" onclick="App.launchGame('${game.id}')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Play Now
+                   </button>`
+                : `<button class="card-soon-btn" disabled aria-disabled="true">Coming Soon</button>`
+              }
+            </div>
+          </article>
+        `;
+      }
+
+      function renderCategoryBars() {
+        ['home-category-bar', 'library-category-bar'].forEach(barId => {
+          const el = document.getElementById(barId);
+          if (!el) return;
+          el.innerHTML = CATEGORIES.map(cat => `
+            <button class="cat-chip ${activeCategory === cat ? 'active' : ''}" onclick="App.selectCategory('${cat}')">
+              ${cat === 'All' ? 'All Categories' : cat}
+            </button>
+          `).join('');
+        });
+      }
+
+      function renderHomeGrids() {
+        const filterCat = g => activeCategory === 'All' || g.category === activeCategory;
+        document.getElementById('grid-featured').innerHTML = GAMES_CATALOG.filter(g => g.featured && filterCat(g)).map(renderCard).join('');
+        document.getElementById('grid-popular').innerHTML = GAMES_CATALOG.filter(g => g.popular && filterCat(g)).map(renderCard).join('');
+        document.getElementById('grid-trending').innerHTML = GAMES_CATALOG.filter(g => g.trending && filterCat(g)).map(renderCard).join('');
+        document.getElementById('grid-recently-added').innerHTML = GAMES_CATALOG.filter(g => g.recentlyAdded && filterCat(g)).map(renderCard).join('');
+
+        // Recently Played
+        const recentBlock = document.getElementById('recently-played-block');
+        const recentGames = recentlyPlayed.map(id => GAMES_CATALOG.find(g => g.id === id)).filter(Boolean);
+        if (recentGames.length > 0) {
+          recentBlock.style.display = 'block';
+          document.getElementById('grid-recent-played').innerHTML = recentGames.map(renderCard).join('');
+        } else {
+          recentBlock.style.display = 'none';
+        }
+      }
+
+      function renderLibraryGrids() {
+        const matches = GAMES_CATALOG.filter(g => {
+          const catOk = activeCategory === 'All' || g.category === activeCategory;
+          const q = searchQuery.trim().toLowerCase();
+          const searchOk = !q || g.title.toLowerCase().includes(q) || g.category.toLowerCase().includes(q) || g.desc.toLowerCase().includes(q);
+          const favOk = !favoritesOnly || favorites.includes(g.id);
+          return catOk && searchOk && favOk;
+        });
+
+        const playable = matches.filter(g => g.playable);
+        const soon = matches.filter(g => !g.playable);
+
+        const pSec = document.getElementById('library-playable-section');
+        const sSec = document.getElementById('library-soon-section');
+
+        pSec.style.display = (statusFilter === 'soon' || playable.length === 0) ? 'none' : 'block';
+        sSec.style.display = (statusFilter === 'playable' || soon.length === 0) ? 'none' : 'block';
+
+        document.getElementById('grid-library-playable').innerHTML = playable.map(renderCard).join('');
+        document.getElementById('grid-library-soon').innerHTML = soon.map(renderCard).join('');
+
+        if (playable.length === 0 && soon.length === 0) {
+          pSec.style.display = 'block';
+          document.getElementById('grid-library-playable').innerHTML = `<p style="color:var(--text-muted); grid-column:1/-1;">No matching 3D games found. Try clearing filters or search terms.</p>`;
+        }
+      }
+
+      /* Interactive 3D Floating Hero Showcase */
+      function initHero3D() {
+        const canvas = document.getElementById('hero-3d-canvas');
+        if (!canvas || !window.THREE) return;
+        const hRenderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        const w = canvas.parentElement.clientWidth || 420;
+        const h = canvas.parentElement.clientHeight || 300;
+        hRenderer.setSize(w, h);
+        hRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const hScene = new THREE.Scene();
+        const hCam = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+        hCam.position.z = 6.2;
+
+        const l1 = new THREE.PointLight(0x00d4ff, 2.2, 20);
+        l1.position.set(4, 4, 4);
+        const l2 = new THREE.PointLight(0x9d4edd, 2.2, 20);
+        l2.position.set(-4, -3, 4);
+        hScene.add(l1, l2, new THREE.AmbientLight(0xffffff, 0.4));
+
+        const core = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(1.55, 1),
+          new THREE.MeshStandardMaterial({ color: 0x0b132b, metalness: 0.7, roughness: 0.2, flatShading: true })
+        );
+        const wire = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(1.62, 1),
+          new THREE.MeshBasicMaterial({ color: 0x00f5d4, wireframe: true })
+        );
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(2.35, 0.05, 16, 80),
+          new THREE.MeshBasicMaterial({ color: 0x9d4edd })
+        );
+        ring.rotation.x = 1.1;
+        hScene.add(core, wire, ring);
+
+        function animateHero() {
+          requestAnimationFrame(animateHero);
+          core.rotation.y += 0.008;
+          core.rotation.x += 0.004;
+          wire.rotation.y += 0.008;
+          wire.rotation.x += 0.004;
+          ring.rotation.z -= 0.012;
+          hRenderer.render(hScene, hCam);
+        }
+        animateHero();
+      }
+
+      /* Setup Keyboard, Touch & Swipe Controls for Active Game */
+      function bindPlayerControls() {
+        window.addEventListener('keydown', e => {
+          if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+          const k = e.key.toLowerCase();
+          if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k) && activeGameId) {
+            e.preventDefault();
+          }
+          if (k === 'a' || k === 'arrowleft') GameEngine.input('left', true);
+          if (k === 'd' || k === 'arrowright') GameEngine.input('right', true);
+          if (k === 'w' || k === 'arrowup' || k === ' ') GameEngine.input('up', true);
+          if (k === 's' || k === 'arrowdown') GameEngine.input('down', true);
+          if (k === 'c' && activeGameId === 'pro-snooker') GameEngine.snookerToggleCam();
+        });
+
+        window.addEventListener('keyup', e => {
+          const k = e.key.toLowerCase();
+          if (k === 'a' || k === 'arrowleft') GameEngine.input('left', false);
+          if (k === 'd' || k === 'arrowright') GameEngine.input('right', false);
+          if (k === 'w' || k === 'arrowup') GameEngine.input('up', false);
+          if (k === 's' || k === 'arrowdown') GameEngine.input('down', false);
+        });
+
+        // On-Screen Mobile Buttons
+        const bindTouchBtn = (id, dir) => {
+          const el = document.getElementById(id);
+          el.addEventListener('pointerdown', e => { e.preventDefault(); GameEngine.input(dir, true); });
+          el.addEventListener('pointerup', e => { e.preventDefault(); GameEngine.input(dir, false); });
+          el.addEventListener('pointerleave', () => GameEngine.input(dir, false));
+        };
+        bindTouchBtn('touch-left', 'left');
+        bindTouchBtn('touch-right', 'right');
+        bindTouchBtn('touch-up', 'up');
+        bindTouchBtn('touch-down', 'down');
+
+        // Swipe Gestures & Snooker Drag Aiming on Viewport
+        const vp = document.getElementById('viewport-wrapper');
+        let startX = 0, startY = 0, dragging = false;
+        vp.addEventListener('pointerdown', e => {
+          if (e.target.closest('button') || e.target.closest('input')) return;
+          startX = e.clientX;
+          startY = e.clientY;
+          dragging = true;
+        });
+        vp.addEventListener('pointermove', e => {
+          if (!dragging) return;
+          if (activeGameId === 'pro-snooker') {
+            const dx = e.clientX - startX;
+            const slider = document.getElementById('snooker-aim-slider');
+            const nextVal = Math.max(-180, Math.min(180, Number(slider.value) + dx * 0.4));
+            slider.value = nextVal;
+            GameEngine.snookerSetAim(nextVal);
+            startX = e.clientX;
+          }
+        });
+        vp.addEventListener('pointerup', e => {
+          if (!dragging) return;
+          dragging = false;
+          if (activeGameId === 'cyber-subway' || activeGameId === 'temple-relic') {
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 28) {
+              GameEngine.input(dx > 0 ? 'right' : 'left', true);
+            } else if (Math.abs(dy) > 28) {
+              GameEngine.input(dy > 0 ? 'down' : 'up', true);
+            }
+          }
+        });
+      }
+
+      return {
+        init() {
+          updateFavBadge();
+          renderCategoryBars();
+          renderHomeGrids();
+          renderLibraryGrids();
+          initHero3D();
+          bindPlayerControls();
+        },
+
+        navigate(view) {
+          SoundFX.click();
+          if (activeGameId) {
+            GameEngine.stop();
+            activeGameId = null;
+          }
+          favoritesOnly = false;
+          document.getElementById('fav-filter-btn').classList.remove('active');
+
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === view));
+          document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+
+          if (view === 'home') {
+            document.getElementById('view-home').classList.add('active');
+            renderHomeGrids();
+          } else if (view === 'about') {
+            document.getElementById('view-about').classList.add('active');
+          } else {
+            document.getElementById('view-library').classList.add('active');
+            if (view === 'popular') {
+              document.getElementById('library-heading').textContent = 'Popular 3D Games';
+            } else if (view === 'categories') {
+              document.getElementById('library-heading').textContent = 'Browse by Category';
+            } else {
+              document.getElementById('library-heading').textContent = 'All 3D Games Library';
+            }
+            renderLibraryGrids();
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        navigateWithCategory(cat) {
+          activeCategory = cat;
+          renderCategoryBars();
+          this.navigate('categories');
+        },
+
+        selectCategory(cat) {
+          SoundFX.click();
+          activeCategory = cat;
+          renderCategoryBars();
+          renderHomeGrids();
+          renderLibraryGrids();
+        },
+
+        setStatusFilter(st) {
+          SoundFX.click();
+          statusFilter = st;
+          ['all', 'playable', 'soon'].forEach(k => {
+            document.getElementById(`filter-status-${k}`).classList.toggle('active', k === st);
+          });
+          renderLibraryGrids();
+        },
+
+        handleSearch(val) {
+          searchQuery = val;
+          if (val.trim().length > 0) {
+            if (activeGameId) { GameEngine.stop(); activeGameId = null; }
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('view-library').classList.add('active');
+            document.getElementById('library-heading').textContent = `Search Results for "${val}"`;
+          }
+          renderLibraryGrids();
+        },
+
+        toggleFavoritesView() {
+          SoundFX.click();
+          favoritesOnly = !favoritesOnly;
+          document.getElementById('fav-filter-btn').classList.toggle('active', favoritesOnly);
+          if (favoritesOnly) {
+            if (activeGameId) { GameEngine.stop(); activeGameId = null; }
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.getElementById('view-library').classList.add('active');
+            document.getElementById('library-heading').textContent = `Your Favorite Games (${favorites.length})`;
+            renderLibraryGrids();
+          } else {
+            this.navigate('home');
+          }
+        },
+
+        toggleFavorite(gameId, e) {
+          if (e) e.stopPropagation();
+          SoundFX.click();
+          if (favorites.includes(gameId)) {
+            favorites = favorites.filter(id => id !== gameId);
+            this.toast('Removed from Favorites');
+          } else {
+            favorites.push(gameId);
+            this.toast('Added to Favorites!');
+          }
+          setStorage('gz_favorites', favorites);
+          updateFavBadge();
+          renderHomeGrids();
+          renderLibraryGrids();
+          if (activeGameId === gameId) {
+            document.getElementById('player-fav-btn').innerHTML = favorites.includes(gameId) ? '&#9829; Favorited' : '&#9825; Favorite';
+          }
+        },
+
+        toggleCurrentGameFavorite() {
+          if (activeGameId) this.toggleFavorite(activeGameId);
+        },
+
+        launchGame(gameId) {
+          const game = GAMES_CATALOG.find(g => g.id === gameId);
+          if (!game || !game.playable) return;
+          SoundFX.click();
+          activeGameId = gameId;
+
+          // Save to Recently Played
+          recentlyPlayed = [gameId, ...recentlyPlayed.filter(id => id !== gameId)].slice(0, 4);
+          setStorage('gz_recent', recentlyPlayed);
+
+          // Switch to Dedicated Player View
+          document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+          document.getElementById('view-player').classList.add('active');
+
+          // Populate Game Info
+          document.getElementById('toolbar-title').textContent = game.title;
+          document.getElementById('toolbar-cat').textContent = `3D ${game.category}`;
+          document.getElementById('player-category-label').textContent = game.category;
+          document.getElementById('player-best-score').textContent = highScores[gameId] || 0;
+          document.getElementById('player-instructions').textContent = game.instructions;
+          document.getElementById('player-fav-btn').innerHTML = favorites.includes(gameId) ? '&#9829; Favorited' : '&#9825; Favorite';
+
+          document.getElementById('player-keyboard-list').innerHTML = (game.keyControls || []).map(c =>
+            `<div class="key-row"><span>${c.action}</span><kbd>${c.key}</kbd></div>`
+          ).join('');
+
+          document.getElementById('player-touch-list').innerHTML = (game.touchControls || []).map(c =>
+            `<div class="key-row"><span>${c.action}</span><kbd>${c.key}</kbd></div>`
+          ).join('');
+
+          // Related Games
+          const related = GAMES_CATALOG.filter(g => g.id !== gameId).slice(0, 4);
+          document.getElementById('grid-related-games').innerHTML = related.map(renderCard).join('');
+
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          GameEngine.loadGame(gameId);
+        },
+
+        exitGame() {
+          GameEngine.stop();
+          activeGameId = null;
+          this.navigate('home');
+        },
+
+        saveHighScore(gameId, pts) {
+          if (!gameId) return;
+          const prev = highScores[gameId] || 0;
+          if (pts > prev) {
+            highScores[gameId] = pts;
+            setStorage('gz_highscores', highScores);
+            document.getElementById('player-best-score').textContent = pts;
+            this.toast(`New High Score: ${pts}!`);
+          }
+        },
+
+        clearRecentlyPlayed() {
+          recentlyPlayed = [];
+          setStorage('gz_recent', []);
+          renderHomeGrids();
+          this.toast('Recently Played history cleared');
+        },
+
+        getGameTitle(id) {
+          const g = GAMES_CATALOG.find(x => x.id === id);
+          return g ? g.title : '3D Game';
+        },
+
+        toggleFullscreen() {
+          const box = document.getElementById('player-fullscreen-box');
+          if (!document.fullscreenElement) {
+            if (box.requestFullscreen) box.requestFullscreen().catch(() => {});
+          } else {
+            if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+          }
+        },
+
+        toast(msg) {
+          const t = document.getElementById('toast');
+          t.textContent = msg;
+          t.classList.add('show');
+          clearTimeout(t._timer);
+          t._timer = setTimeout(() => t.classList.remove('show'), 2600);
+        }
+      };
+    })();
+
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
